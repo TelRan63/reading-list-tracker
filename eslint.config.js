@@ -30,6 +30,12 @@ export default tseslint.config(
     plugins: { 'import-x': importX },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      // Names starting with "_" are intentionally unused (for example, Express needs four
+      // parameters to recognize an error handler).
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
       'import-x/no-default-export': 'error',
     },
   },
