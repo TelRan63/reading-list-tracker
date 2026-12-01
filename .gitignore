@@ -1,4 +1,18 @@
-/.idea/
-/backend/node_modules/
-/frontend/node_modules/
-/backend/.env
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Environment files (secrets); only the example is committed
+.env
+.env.*
+!.env.example
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp

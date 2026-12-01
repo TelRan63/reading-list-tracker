@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+packages/shared/src/api-types.ts
+# Spec Kit documents and tool files are not formatted by Prettier.
+specs/
+.specify/
+.claude/
+.idea/
+Claude.md

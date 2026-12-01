@@ -31,13 +31,14 @@ same toolchain).
 - Frontend: React 19, Vite 7, React Router 7 (two pages, filter in `?status=`), Redux Toolkit 2
   with RTK Query and react-redux 9 (state and server data). See research R5, R6, R13.
 - Shared: openapi-typescript 7 (generates API types from the contract).
-- Tooling: ESLint 9 (flat config) + typescript-eslint + eslint-plugin-import-x
+- Tooling: ESLint 10 (flat config) + typescript-eslint + eslint-plugin-import-x
   (`no-default-export`), Prettier 3, husky 9 + commitlint (Conventional Commits).
 
 **Storage**: MongoDB 8 through Mongoose only. Local development uses MongoDB in Docker
 (`docker compose`). Connection string comes from `MONGODB_URI`.
 
-**Testing**: Vitest 3 for all packages.
+**Testing**: Vitest 4 for all packages (4.1.11 or later; earlier versions have known
+security advisories).
 - Backend unit tests for services and validation rules.
 - Backend API tests with Supertest against an in-memory MongoDB (mongodb-memory-server); responses
   are checked against the OpenAPI contract by express-openapi-validator in the test environment.

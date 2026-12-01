@@ -148,15 +148,18 @@ MongoDB through Mongoose. This file records the remaining choices.
 
 ## R12. Lint and commit rules
 
-- **Decision**: ESLint 9 flat config with typescript-eslint (strict), `eslint-plugin-import-x`
+- **Decision**: ESLint 10 flat config with typescript-eslint (strict), `eslint-plugin-import-x`
   (`no-default-export`, with an override for tool config files), `eslint-plugin-react-hooks`,
-  `react/no-danger`, and `no-restricted-imports` that stops `backend/src/routes/**` from importing
-  `models/`. Prettier for formatting. husky `commit-msg` hook runs commitlint with
+  the core rule `no-restricted-syntax` that bans `dangerouslySetInnerHTML`, and
+  `no-restricted-imports` that stops `backend/src/routes/**` from importing `models/` or
+  `mongoose`. Prettier for formatting. husky `commit-msg` hook runs commitlint with
   `@commitlint/config-conventional`.
 - **Rationale**: turns constitution rules (Principles II, V, VI and the Conventional Commits rule)
   into automatic checks.
 - **Alternatives considered**: Biome (faster, but no import-layering rule equal to
-  `no-restricted-imports` with path patterns at the time of writing).
+  `no-restricted-imports` with path patterns at the time of writing); ESLint 9 (no longer
+  supported); `eslint-plugin-react` for `react/no-danger` (does not support ESLint 10, and one core
+  rule does the same job).
 
 ## R13. Backend scope: one model
 

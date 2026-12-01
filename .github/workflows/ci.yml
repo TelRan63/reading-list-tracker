@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so commitlint can read every commit in the pull request.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run generate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+      - name: Check commit messages (Conventional Commits)
+        run: npx commitlint --from origin/${{ github.base_ref }} --to HEAD --verbose
