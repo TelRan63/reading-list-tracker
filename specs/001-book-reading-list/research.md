@@ -40,8 +40,12 @@ MongoDB through Mongoose. This file records the remaining choices.
 ## R4. Where the validation rules live
 
 - **Decision**: three layers, each with a different job.
-  1. Contract (validator): shape, types, enum, required fields, `additionalProperties: false`,
-     ObjectId pattern, and a `pattern: '\S'` so that text with only spaces is rejected early.
+  1. Contract (validator): shape only — types, enum, required fields,
+     `additionalProperties: false`, ObjectId pattern, and `maxLength: 1000` as a size guard for raw
+     text. It has no emptiness or trimmed-length rules: those need trimming, so they live in the
+     service, and all rule errors are reported together (BR-6). The error handler turns the
+     validator's errors into the Russian messages from data-model.md, so no English validator
+     text reaches the user.
   2. Service rules (`book-rules.ts`): trim, then check "not empty" and the length limits (200/100)
      on the trimmed text, apply the default status. This is the business logic that FR-004/FR-005
      describe and is unit-tested.

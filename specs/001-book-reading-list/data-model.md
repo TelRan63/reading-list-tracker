@@ -45,8 +45,9 @@ want_to_read ⇄ reading ⇄ read
       ⇅_____________________⇅
 ```
 
-- Setting the status a book already has is a valid no-op: the response is `200` with the
-  unchanged book.
+- Setting the status a book already has is a valid no-op: nothing is written, `updatedAt` does
+  not change, and the response is `200` with the stored book (spec Edge Cases: "Selecting the
+  status a book already has changes nothing").
 - A status change does not change `title`, `author`, or `createdAt` (FR-012).
 - When two changes reach the server at about the same time, the one saved last is kept (FR-016).
 
@@ -61,7 +62,7 @@ Each rule needs a test for the expected case and a test for every listed error/e
 | BR-3 | `title` is at most 200 characters after BR-1. | Exactly 200 characters is accepted. | 201 characters → error on `title` that states the limit; 200 characters plus outer spaces is accepted. |
 | BR-4 | `author` is required and not empty after BR-1. | `"Фрэнк Герберт"` is accepted. | `""`, `"   "`, missing → error on field `author`. |
 | BR-5 | `author` is at most 100 characters after BR-1. | Exactly 100 characters is accepted. | 101 characters → error on `author` that states the limit. |
-| BR-6 | All field errors are reported together. | — | Empty title and empty author → two errors in one response. |
+| BR-6 | All business-rule errors (BR-2…BR-5) are reported together. A request that fails the contract shape (missing field, wrong type, unknown status, raw text over 1000 characters) is rejected with its shape errors only. | — | Empty title and empty author → two errors in one response; empty title and a 101-character author → two errors in one response. |
 | BR-7 | `status` defaults to `want_to_read` when not given. | Missing → `want_to_read`. | Given `reading` → `reading`. |
 | BR-8 | `status` must be one of the three codes. | Each code is accepted. | `"done"`, `""`, `"Читаю"` → error on `status`. |
 | BR-9 | List order: `createdAt` descending, then `_id` descending. | Newer book first. | Same `createdAt` → order by `_id`; status change does not change position. |
@@ -99,3 +100,24 @@ All field errors use the shared error format from the contract (`ErrorResponse`)
 ```
 
 The frontend shows each `details[].message` next to its field (FR-004, FR-018).
+
+### Messages
+
+This table is the single source for message texts. The backend (`book-rules.ts`, error handler)
+and the frontend (`lib/book-form.ts`) use the same texts. Keys are code constant names; the
+`MSG_` prefix separates them from the API error codes.
+
+| Key | Used for | Text |
+|-----|----------|------|
+| `MSG_TITLE_REQUIRED` | `title` missing, not a string, or empty after trimming | Укажите название книги. |
+| `MSG_TITLE_TOO_LONG` | `title` over 200 characters after trimming, or raw text over 1000 | Название книги не может быть длиннее 200 символов. |
+| `MSG_AUTHOR_REQUIRED` | `author` missing, not a string, or empty after trimming | Укажите автора книги. |
+| `MSG_AUTHOR_TOO_LONG` | `author` over 100 characters after trimming, or raw text over 1000 | Имя автора не может быть длиннее 100 символов. |
+| `MSG_STATUS_INVALID` | `status` not one of the three codes | Выберите статус из списка. |
+| `MSG_VALUE_INVALID` | contract error on any other field (for example, `id`, an unknown field) | Недопустимое значение. |
+| `MSG_VALIDATION` | top-level `message` of `VALIDATION_ERROR` | Проверьте введённые данные. |
+| `MSG_BOOK_NOT_FOUND` | `BOOK_NOT_FOUND` (404) | Книга не найдена. |
+| `MSG_NOT_FOUND` | `NOT_FOUND` (404, unknown API address) | Адрес не найден. |
+| `MSG_METHOD_NOT_ALLOWED` | `METHOD_NOT_ALLOWED` (405) | Этот метод не поддерживается. |
+| `MSG_UNSUPPORTED_MEDIA_TYPE` | `UNSUPPORTED_MEDIA_TYPE` (415) | Отправьте данные в формате JSON. |
+| `MSG_INTERNAL_ERROR` | `INTERNAL_ERROR` (500) | Что-то пошло не так. Попробуйте ещё раз. |

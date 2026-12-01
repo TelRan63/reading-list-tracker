@@ -54,6 +54,8 @@ paths:
                 $ref: '#/components/schemas/Book'
         '400':
           $ref: '#/components/responses/ValidationError'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
   /books/{id}:
@@ -68,7 +70,7 @@ paths:
       summary: Change the status of a book. Title and author cannot be changed here.
       description: >
         Last saved change wins (no version check). Setting the current status again returns 200
-        with the unchanged book.
+        with the unchanged book; nothing is written and updatedAt does not change.
       requestBody:
         required: true
         content:
@@ -93,6 +95,8 @@ paths:
               example:
                 code: BOOK_NOT_FOUND
                 message: Книга не найдена.
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
         '500':
           $ref: '#/components/responses/InternalError'
 components:
@@ -151,17 +155,16 @@ components:
       additionalProperties: false
       required: [title, author]
       description: >
-        Leading and trailing spaces are removed before the length rules are applied, so the
-        server enforces 1-200 (title) and 1-100 (author) characters after trimming. The raw
-        maxLength values below allow for surrounding spaces.
+        Shape only. The server removes leading and trailing spaces from title and author and
+        then applies the business rules (not empty; 1-200 characters for title, 1-100 for
+        author), reporting all rule errors together. maxLength 1000 is only a size guard for
+        the raw input.
       properties:
         title:
           type: string
-          pattern: '\S'
           maxLength: 1000
         author:
           type: string
-          pattern: '\S'
           maxLength: 1000
         status:
           $ref: '#/components/schemas/BookStatus'
@@ -197,7 +200,13 @@ components:
       properties:
         code:
           type: string
-          enum: [VALIDATION_ERROR, BOOK_NOT_FOUND, INTERNAL_ERROR]
+          enum:
+            - VALIDATION_ERROR
+            - BOOK_NOT_FOUND
+            - NOT_FOUND
+            - METHOD_NOT_ALLOWED
+            - UNSUPPORTED_MEDIA_TYPE
+            - INTERNAL_ERROR
         message:
           type: string
         details:
@@ -217,6 +226,15 @@ components:
             details:
               - field: title
                 message: Укажите название книги.
+    UnsupportedMediaType:
+      description: The request body is not application/json.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: UNSUPPORTED_MEDIA_TYPE
+            message: Отправьте данные в формате JSON.
     InternalError:
       description: Unexpected server error. No internal details are returned.
       content:
