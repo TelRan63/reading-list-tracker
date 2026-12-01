@@ -1,0 +1,68 @@
+import '../helpers/test-db.ts';
+import { describe, expect, it } from 'vitest';
+import { AppError } from '../../src/errors/app-error.ts';
+import { BookModel } from '../../src/models/book.model.ts';
+import { createBook, listBooks } from '../../src/services/book.service.ts';
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+describe('createBook', () => {
+  it('trims values, applies the default status, saves, and returns a Book DTO', async () => {
+    const book = await createBook({ title: '  Дюна ', author: ' Фрэнк Герберт ' });
+
+    expect(book).toEqual({
+      id: expect.stringMatching(/^[0-9a-f]{24}$/),
+      title: 'Дюна',
+      author: 'Фрэнк Герберт',
+      status: 'want_to_read',
+      createdAt: expect.stringMatching(ISO_DATE),
+      updatedAt: expect.stringMatching(ISO_DATE),
+    });
+    expect(await BookModel.countDocuments()).toBe(1);
+  });
+
+  it('throws a 400 VALIDATION_ERROR with all details and saves nothing', async () => {
+    const attempt = createBook({ title: '   ', author: 'б'.repeat(101) });
+
+    await expect(attempt).rejects.toBeInstanceOf(AppError);
+    await expect(attempt).rejects.toMatchObject({
+      code: 'VALIDATION_ERROR',
+      status: 400,
+      details: [
+        { field: 'title', message: 'Укажите название книги.' },
+        { field: 'author', message: 'Имя автора не может быть длиннее 100 символов.' },
+      ],
+    });
+    expect(await BookModel.countDocuments()).toBe(0);
+  });
+
+  it('saves two books with the same title and author', async () => {
+    await createBook({ title: 'Дюна', author: 'Фрэнк Герберт' });
+    await createBook({ title: 'Дюна', author: 'Фрэнк Герберт' });
+
+    expect(await BookModel.countDocuments()).toBe(2);
+  });
+});
+
+describe('listBooks (BR-9)', () => {
+  it('returns an empty list when there are no books', async () => {
+    expect(await listBooks()).toEqual([]);
+  });
+
+  it('returns all books, newest first', async () => {
+    await BookModel.create({ title: 'Первая', author: 'А', createdAt: new Date('2026-01-01') });
+    await BookModel.create({ title: 'Третья', author: 'В', createdAt: new Date('2026-03-01') });
+    await BookModel.create({ title: 'Вторая', author: 'Б', createdAt: new Date('2026-02-01') });
+
+    expect((await listBooks()).map((book) => book.title)).toEqual(['Третья', 'Вторая', 'Первая']);
+  });
+
+  it('orders books with the same createdAt by id, newest id first', async () => {
+    const createdAt = new Date('2026-05-05T10:00:00.000Z');
+    const older = await BookModel.create({ title: 'Раньше', author: 'А', createdAt });
+    const newer = await BookModel.create({ title: 'Позже', author: 'Б', createdAt });
+    expect(String(newer._id) > String(older._id)).toBe(true);
+
+    expect((await listBooks()).map((book) => book.title)).toEqual(['Позже', 'Раньше']);
+  });
+});

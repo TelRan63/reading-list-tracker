@@ -19,18 +19,49 @@ function readContractExample(): Book {
 
 export const CONTRACT_BOOK_EXAMPLE: Book = readContractExample();
 
+export interface LoggedRequest {
+  method: string;
+  url: URL;
+}
+
 let books: Book[] = [];
+let requests: LoggedRequest[] = [];
+let nextId = 1;
+
+/** Builds a Book with a unique 24-hex id; fields can be overridden. */
+export function makeBook(fields: Partial<Book> = {}): Book {
+  const now = new Date().toISOString();
+  const id = (nextId++).toString(16).padStart(24, '0');
+  return {
+    id,
+    title: 'Книга',
+    author: 'Автор',
+    status: 'want_to_read',
+    createdAt: now,
+    updatedAt: now,
+    ...fields,
+  };
+}
 
 export const bookStore = {
-  /** Replaces all books. With no argument, the store holds only the contract example. */
+  /** Replaces all books (newest first). With no argument, holds only the contract example. */
   reset(next: Book[] = [CONTRACT_BOOK_EXAMPLE]): void {
     books = next.map((book) => ({ ...book }));
+    requests = [];
   },
   all(): Book[] {
     return books.map((book) => ({ ...book }));
   },
-  set(next: Book[]): void {
-    books = next;
+  /** Adds a book at the top, as the newest one. */
+  add(book: Book): void {
+    books = [{ ...book }, ...books];
+  },
+  log(request: LoggedRequest): void {
+    requests.push(request);
+  },
+  /** Requests the handlers received, optionally only one method. */
+  requests(method?: string): LoggedRequest[] {
+    return method ? requests.filter((request) => request.method === method) : [...requests];
   },
 };
 

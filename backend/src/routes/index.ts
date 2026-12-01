@@ -1,4 +1,7 @@
 import { Router } from 'express';
+import { booksRouter } from './books.routes.ts';
 
-/** The /api router. Resource routers are mounted here as user stories add them. */
+/** The /api router. */
 export const apiRouter = Router();
+
+apiRouter.use(booksRouter);

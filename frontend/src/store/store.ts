@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
+import { addBookFormSlice } from './add-book-form-slice.ts';
 import { booksApi } from './books-api.ts';
 
 /** Creates a new store. The app creates one; each test creates its own. */
@@ -7,6 +8,7 @@ export function makeStore() {
   return configureStore({
     reducer: {
       [booksApi.reducerPath]: booksApi.reducer,
+      [addBookFormSlice.name]: addBookFormSlice.reducer,
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(booksApi.middleware),
   });
