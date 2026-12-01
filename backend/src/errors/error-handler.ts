@@ -33,6 +33,9 @@ function fieldFromPath(path: string): string {
 }
 
 function messageFor(field: string, errorCode: string | undefined): string {
+  // A field that this request does not allow is an unknown field, even if its name is a known
+  // field elsewhere (for example, title in PATCH /books/{id}).
+  if (errorCode?.startsWith('additionalProperties')) return MSG_VALUE_INVALID;
   const tooLong = errorCode?.startsWith('maxLength') ?? false;
   switch (field) {
     case 'title':

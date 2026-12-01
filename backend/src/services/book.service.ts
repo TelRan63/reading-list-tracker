@@ -1,7 +1,8 @@
 // Book use cases. The only module that works with BookModel; routes call these functions.
 import type { Book, BookStatus, CreateBookRequest } from '@reading-list/shared';
 import { AppError } from '../errors/app-error.ts';
-import { MSG_VALIDATION } from '../errors/messages.ts';
+import { MSG_BOOK_NOT_FOUND, MSG_VALIDATION } from '../errors/messages.ts';
+import mongoose from 'mongoose';
 import { BookModel, type BookDocument } from '../models/book.model.ts';
 import { validateCreateBook } from './book-rules.ts';
 
@@ -39,4 +40,28 @@ export async function listBooks(filter: BookFilter = {}): Promise<Book[]> {
   const query = filter.status ? { status: filter.status } : {};
   const docs = await BookModel.find(query).sort(NEWEST_FIRST);
   return docs.map(toBook);
+}
+
+/**
+ * Sets the status of one book (FR-012, BR-12). Last saved change wins, no version check
+ * (FR-016, research R9). The update is one atomic call that matches only a book whose status
+ * differs, so a parallel request cannot be lost between a read and a write. Setting the current
+ * status writes nothing and keeps updatedAt (data-model.md "Status transitions").
+ */
+export async function updateBookStatus(id: string, status: BookStatus): Promise<Book> {
+  // `id` and `status` are validated by the request validator. sanitizeFilter (db/connect.ts)
+  // would turn our own $ne into a plain value; mongoose.trusted() exempts it. Mongoose checks
+  // the trusted mark on each field's value, so it wraps only the operator object.
+  const updated = await BookModel.findOneAndUpdate(
+    { _id: id, status: mongoose.trusted({ $ne: status }) },
+    { status },
+    { new: true, runValidators: true },
+  );
+  if (updated) return toBook(updated);
+
+  const current = await BookModel.findById(id);
+  if (!current) {
+    throw new AppError('BOOK_NOT_FOUND', 404, MSG_BOOK_NOT_FOUND);
+  }
+  return toBook(current);
 }

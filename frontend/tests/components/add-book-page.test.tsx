@@ -30,7 +30,8 @@ describe('AddBookPage', () => {
     const first = itemAt(within(list).getAllByRole('listitem'), 0);
     expect(within(first).getByText('Мастер и Маргарита')).toBeInTheDocument();
     expect(within(first).getByText('Михаил Булгаков')).toBeInTheDocument();
-    expect(within(first).getByText('Хочу прочитать')).toBeInTheDocument();
+    // The status text, not the option of the same name in the status selector.
+    expect(first.querySelector('.book-item__status')).toHaveTextContent('Статус: Хочу прочитать');
   });
 
   it('on a server error shows a message, stays on the page, and keeps the values (FR-014)', async () => {

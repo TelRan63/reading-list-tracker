@@ -1,7 +1,13 @@
 // RTK Query API for the books resource (research R6). Types come from the contract.
 // Mutations invalidate the "Book" tag so the list is loaded again after each change (FR-013).
 // There are no optimistic updates: the list shows only data the server confirmed (FR-014).
-import type { Book, BookList, BookStatus, CreateBookRequest } from '@reading-list/shared';
+import type {
+  Book,
+  BookList,
+  BookStatus,
+  CreateBookRequest,
+  UpdateBookStatusRequest,
+} from '@reading-list/shared';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const booksApi = createApi({
@@ -20,7 +26,16 @@ export const booksApi = createApi({
       query: (body) => ({ url: '/books', method: 'POST', body }),
       invalidatesTags: ['Book'],
     }),
+    /** Changes only the status (BR-12). The list shows the new status after it loads again. */
+    updateBookStatus: build.mutation<Book, { id: string } & UpdateBookStatusRequest>({
+      query: ({ id, status }) => ({
+        url: `/books/${encodeURIComponent(id)}`,
+        method: 'PATCH',
+        body: { status } satisfies UpdateBookStatusRequest,
+      }),
+      invalidatesTags: ['Book'],
+    }),
   }),
 });
 
-export const { useListBooksQuery, useCreateBookMutation } = booksApi;
+export const { useListBooksQuery, useCreateBookMutation, useUpdateBookStatusMutation } = booksApi;

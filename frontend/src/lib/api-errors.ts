@@ -1,9 +1,11 @@
-// Turns a failed save into what the form shows: field messages from a VALIDATION_ERROR
-// response, or one general message for anything else (FR-014, FR-018).
+// Messages for failed saves (FR-014). Also turns a failed save into what the add-book form shows:
+// field messages from a VALIDATION_ERROR response, or one general message for anything else
+// (FR-014, FR-018).
 import type { ErrorResponse } from '@reading-list/shared';
 import type { BookField, FieldErrors } from './book-form.ts';
 
 export const MSG_SAVE_FAILED = 'Не удалось сохранить книгу. Попробуйте ещё раз.';
+export const MSG_STATUS_CHANGE_FAILED = 'Не удалось изменить статус. Попробуйте ещё раз.';
 
 export interface FormErrors {
   fieldErrors: FieldErrors;

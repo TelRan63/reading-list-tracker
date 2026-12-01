@@ -61,6 +61,8 @@ describe('errorHandler', () => {
     ['/query/status', 'type.openapi.validation', 'status', MSG.statusInvalid],
     ['/params/id', 'pattern.openapi.validation', 'id', MSG.valueInvalid],
     ['/body/$where', 'additionalProperties.openapi.validation', '$where', MSG.valueInvalid],
+    // A known field name that is not allowed in this request (PATCH with title) is an unknown field.
+    ['/body/title', 'additionalProperties.openapi.validation', 'title', MSG.valueInvalid],
     ['/query/foo', undefined, 'foo', MSG.valueInvalid],
   ])(
     'maps a validator error at %s (%s) to field %s with a Russian message',

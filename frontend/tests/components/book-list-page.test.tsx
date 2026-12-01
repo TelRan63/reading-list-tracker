@@ -3,6 +3,7 @@ import type { Book } from '@reading-list/shared';
 import { describe, expect, it } from 'vitest';
 import { bookStore, makeBook } from '../msw/book-store.ts';
 import { renderRoute } from '../render-with-providers.tsx';
+import { itemAt } from '../test-utils.ts';
 
 /** Five books, newest first: two "reading", two "want_to_read", one "read". */
 function seedBooks(): Book[] {
@@ -130,5 +131,61 @@ describe('BookListPage: list and filter (US2)', () => {
 
     expect(bookStore.listRequests(null)).toHaveLength(2);
     expect(bookStore.listRequests('reading')).toHaveLength(1);
+  });
+});
+
+/** Title, author, and status text of each book in the list, in order. */
+function shownBooks() {
+  const list = screen.queryByRole('list', { name: 'Список книг' });
+  return list
+    ? within(list)
+        .getAllByRole('listitem')
+        .map((item) => ({
+          title: item.querySelector('.book-item__title')?.textContent,
+          author: item.querySelector('.book-item__author')?.textContent,
+          status: item.querySelector('.book-item__status span')?.textContent,
+        }))
+    : [];
+}
+
+describe('BookListPage: change the status (US3)', () => {
+  it('keeps the title, author, and position of the changed book (US3-1, FR-012)', async () => {
+    seedBooks();
+    const { user } = renderRoute('/');
+    await expectTitles(['Пятая', 'Четвёртая', 'Третья', 'Вторая', 'Первая']);
+    const before = shownBooks();
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Статус книги «Четвёртая»' }),
+      'Читаю',
+    );
+
+    await waitFor(() => expect(itemAt(shownBooks(), 1).status).toBe('Читаю'));
+    const after = shownBooks();
+    expect(after.map(({ title, author }) => ({ title, author }))).toEqual(
+      before.map(({ title, author }) => ({ title, author })),
+    );
+    expect(after.map(({ status }) => status)).toEqual([
+      'Читаю',
+      'Читаю',
+      'Читаю',
+      'Прочитано',
+      'Хочу прочитать',
+    ]);
+  });
+
+  it('removes a book from the filtered view after its status changes; the new filter shows it (US3-2)', async () => {
+    seedBooks();
+    const { user } = renderRoute('/?status=reading');
+    await expectTitles(['Пятая', 'Третья']);
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Статус книги «Третья»' }),
+      'Прочитано',
+    );
+    await expectTitles(['Пятая']);
+
+    await user.click(radio('Прочитано'));
+    await expectTitles(['Третья', 'Вторая']);
   });
 });

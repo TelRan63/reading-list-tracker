@@ -41,6 +41,31 @@ async function handleCreate(request: Request) {
   });
 }
 
+const BOOK_URL = '*/api/books/:id';
+const BOOK_NOT_FOUND: ErrorResponse = { code: 'BOOK_NOT_FOUND', message: 'Книга не найдена.' };
+
+/** PATCH /api/books/{id}: changes only the status (BR-12); 404 for an unknown id. */
+async function handleUpdateStatus(request: Request, id: string) {
+  const body = (await request.json()) as Record<string, unknown>;
+  const { status } = body;
+  const extraFields = Object.keys(body).filter((key) => key !== 'status');
+  if (typeof status !== 'string' || !STATUSES.includes(status) || extraFields.length > 0) {
+    return HttpResponse.json(
+      validationError([{ field: 'status', message: 'Выберите статус из списка.' }]),
+      { status: 400 },
+    );
+  }
+  const book = bookStore.updateStatus(id, status as BookStatus);
+  if (book === null) return HttpResponse.json(BOOK_NOT_FOUND, { status: 404 });
+  return HttpResponse.json(book);
+}
+
+/** The `id` path parameter as one string (MSW gives an array for repeated parameters). */
+function idParam(params: Record<string, string | readonly string[] | undefined>): string {
+  const { id } = params;
+  return typeof id === 'string' ? id : '';
+}
+
 export const handlers: RequestHandler[] = [
   http.get(BOOKS_URL, ({ request }) => {
     const url = new URL(request.url);
@@ -58,6 +83,10 @@ export const handlers: RequestHandler[] = [
   http.post(BOOKS_URL, ({ request }) => {
     bookStore.log({ method: 'POST', url: new URL(request.url) });
     return handleCreate(request);
+  }),
+  http.patch(BOOK_URL, ({ request, params }) => {
+    bookStore.log({ method: 'PATCH', url: new URL(request.url) });
+    return handleUpdateStatus(request, idParam(params));
   }),
 ];
 
@@ -79,5 +108,27 @@ export function postIsSlow(ms = 150): RequestHandler {
     bookStore.log({ method: 'POST', url: new URL(request.url) });
     await delay(ms);
     return handleCreate(request);
+  });
+}
+
+/** PATCH /api/books/{id} fails with the given status (a network error when status is 0). The
+ * store does not change. */
+export function patchFailsWith(status: number, body?: ErrorResponse): RequestHandler {
+  return http.patch(BOOK_URL, ({ request }) => {
+    bookStore.log({ method: 'PATCH', url: new URL(request.url) });
+    if (status === 0) return HttpResponse.error();
+    return HttpResponse.json(
+      body ?? { code: 'INTERNAL_ERROR', message: 'Что-то пошло не так. Попробуйте ещё раз.' },
+      { status },
+    );
+  });
+}
+
+/** PATCH /api/books/{id} works, but answers only after a delay (for "pending" state tests). */
+export function patchIsSlow(ms = 150): RequestHandler {
+  return http.patch(BOOK_URL, async ({ request, params }) => {
+    bookStore.log({ method: 'PATCH', url: new URL(request.url) });
+    await delay(ms);
+    return handleUpdateStatus(request, idParam(params));
   });
 }
