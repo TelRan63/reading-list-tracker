@@ -103,8 +103,9 @@ The frontend shows each `details[].message` next to its field (FR-004, FR-018).
 
 ### Messages
 
-This table is the single source for message texts. The backend (`book-rules.ts`, error handler)
-and the frontend (`lib/book-form.ts`) use the same texts. Keys are code constant names; the
+This table is the single source for error message texts. The backend (`book-rules.ts`, error
+handler) and the frontend (`lib/book-form.ts`, `lib/api-errors.ts`) use the same texts. Other
+interface texts (headings, empty-list and loading messages) live in the components. Keys are code constant names; the
 `MSG_` prefix separates them from the API error codes.
 
 | Key | Used for | Text |
@@ -121,3 +122,5 @@ and the frontend (`lib/book-form.ts`) use the same texts. Keys are code constant
 | `MSG_METHOD_NOT_ALLOWED` | `METHOD_NOT_ALLOWED` (405) | Этот метод не поддерживается. |
 | `MSG_UNSUPPORTED_MEDIA_TYPE` | `UNSUPPORTED_MEDIA_TYPE` (415) | Отправьте данные в формате JSON. |
 | `MSG_INTERNAL_ERROR` | `INTERNAL_ERROR` (500) | Что-то пошло не так. Попробуйте ещё раз. |
+| `MSG_SAVE_FAILED` | frontend only: adding a book failed and no detail is about a form field | Не удалось сохранить книгу. Попробуйте ещё раз. |
+| `MSG_STATUS_CHANGE_FAILED` | frontend only: changing a status failed | Не удалось изменить статус. Попробуйте ещё раз. |

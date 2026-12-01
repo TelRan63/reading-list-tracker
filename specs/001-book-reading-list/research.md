@@ -118,10 +118,18 @@ MongoDB through Mongoose. This file records the remaining choices.
 
 ## R9. Concurrent changes (last write wins)
 
-- **Decision**: status updates use a plain `findByIdAndUpdate` with `runValidators: true` and no
-  version check. `timestamps: true` keeps `createdAt` and `updatedAt`.
-- **Rationale**: matches FR-016 (the change saved last is kept, no error shown). Order is by
-  `createdAt`, so a status change does not move the book (FR-012).
+- **Decision**: a status update is one atomic call with no version check:
+  `findOneAndUpdate({ _id: id, status: mongoose.trusted({ $ne: status }) }, { status },
+  { new: true, runValidators: true })`. If it returns nothing, `findById` tells "the book already
+  has this status" (return it unchanged, nothing written) from "not found" (404).
+  `timestamps: true` keeps `createdAt` and `updatedAt`.
+- **Rationale**: matches FR-016 (the change saved last is kept, no error shown). A read followed by
+  a separate write could lose a parallel change that lands between them; one atomic call cannot.
+  Order is by `createdAt`, so a status change does not move the book (FR-012).
+- **Why `mongoose.trusted` is safe here**: `sanitizeFilter` (constitution V) removes query
+  operators from filters, so our own `$ne` must be marked as trusted. Only that operator object is
+  wrapped, and its value is the status that the contract validator already checked against the
+  enum; no raw request object reaches the filter.
 - **Alternatives considered**: optimistic locking with a version field (would reject changes;
   rejected in clarification Q1).
 

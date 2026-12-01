@@ -189,7 +189,9 @@ frontend/
     ├── unit/                # lib/, slice reducers, selectors, use-status-filter
     ├── components/          # RTL + user-event, including keyboard-only flows
     ├── msw/                 # MSW handlers based on contract examples
+    │   └── book-store.ts    # in-memory books and request log for the handlers
     ├── setup.ts             # jest-dom, MSW server lifecycle
+    ├── test-utils.ts        # itemAt and other small test helpers
     └── render-with-providers.tsx  # real store + memory router
 ```
 
