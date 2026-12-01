@@ -358,3 +358,10 @@ Task: "Failing test frontend/tests/components/book-item.test.tsx"
   `frontend/src/hooks/`, and slice reducers; never in route handlers, schemas, or component
   bodies (Constitution I, VI).
 - Routes never import models (lint rule from T003).
+
+---
+
+## Phase 7: Convergence
+
+- [ ] T087 Link the general save error on the add-book page ("Не удалось сохранить книгу. Попробуйте ещё раз.", `role="alert"` in `frontend/src/pages/add-book-page.tsx`) to the save action with `aria-describedby` on the form or the "Сохранить" button, starting with a failing assertion in `frontend/tests/components/add-book-page.test.tsx` per FR-018 (partial)
+- [ ] T088 Record a requirement in `spec.md` (through `/speckit-clarify`) for the list loading state ("Загрузка…") and the load-failure message ("Не удалось загрузить список. Попробуйте обновить страницу.") shown by `frontend/src/pages/book-list-page.tsx`, or justify removing them, per FR-007 and FR-013 (unrequested)
