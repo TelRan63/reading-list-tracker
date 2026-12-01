@@ -21,7 +21,7 @@ export function StatusFilter({ value, onChange }: StatusFilterProps) {
     <fieldset className="status-filter">
       <legend>Фильтр по статусу</legend>
       {OPTIONS.map((option) => (
-        <label key={option.value ?? 'all'}>
+        <label key={option.value ?? 'all'} className="status-filter__option">
           <input
             type="radio"
             name={name}
@@ -29,7 +29,9 @@ export function StatusFilter({ value, onChange }: StatusFilterProps) {
             checked={option.value === value}
             onChange={() => onChange(option.value)}
           />
-          {option.label}
+          <span className="status-filter__stamp" data-status={option.value ?? 'all'}>
+            {option.label}
+          </span>
         </label>
       ))}
     </fieldset>

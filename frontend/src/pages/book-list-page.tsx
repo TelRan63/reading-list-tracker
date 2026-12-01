@@ -17,25 +17,35 @@ export function BookListPage() {
   const books = currentData?.items;
 
   return (
-    <main>
-      <h1>Мой список книг</h1>
-      <p>
-        <Link to="/books/new">Добавить книгу</Link>
-      </p>
+    <main className="page">
+      <header className="page__header">
+        <h1>Мой список книг</h1>
+        <Link to="/books/new" className="button">
+          Добавить книгу
+        </Link>
+      </header>
       <StatusFilter value={filter} onChange={setFilter} />
 
       {isError ? (
-        <p role="alert">Не удалось загрузить список. Попробуйте обновить страницу.</p>
+        <p role="alert" className="notice notice--error">
+          Не удалось загрузить список. Попробуйте обновить страницу.
+        </p>
       ) : null}
-      {!books && isFetching ? <p role="status">Загрузка…</p> : null}
+      {!books && isFetching ? (
+        <p role="status" className="notice">
+          Загрузка…
+        </p>
+      ) : null}
 
       {books && books.length === 0 && filter === null ? (
-        <p role="status">
+        <p role="status" className="notice notice--empty">
           Список пуст. <Link to="/books/new">Добавить первую книгу</Link>
         </p>
       ) : null}
       {books && books.length === 0 && filter !== null ? (
-        <p role="status">Нет книг со статусом «{statusLabel(filter)}».</p>
+        <p role="status" className="notice notice--empty">
+          Нет книг со статусом «{statusLabel(filter)}».
+        </p>
       ) : null}
       {books && books.length > 0 ? <BookList books={books} /> : null}
     </main>

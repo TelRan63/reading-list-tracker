@@ -4,6 +4,7 @@ import type { BookStatus, CreateBookRequest } from '@reading-list/shared';
 import { useId, type FormEvent } from 'react';
 import { hasFieldErrors, toCreateBookRequest, validateBookForm } from '../lib/book-form.ts';
 import { STATUS_OPTIONS } from '../lib/status.ts';
+import { StatusStamp } from './status-stamp.tsx';
 import {
   fieldChanged,
   selectAddBookDraft,
@@ -53,7 +54,12 @@ export function AddBookForm({ isSaving, onSubmit }: AddBookFormProps) {
   }
 
   return (
-    <form aria-label="Новая книга" noValidate onSubmit={handleSubmit}>
+    <form
+      aria-label="Новая книга"
+      className="card add-book-form"
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <div className="field">
         <label htmlFor={ids.title}>Название</label>
         <input
@@ -82,7 +88,7 @@ export function AddBookForm({ isSaving, onSubmit }: AddBookFormProps) {
         {errorText('author')}
       </div>
 
-      <div className="field">
+      <div className="field field--status">
         <label htmlFor={ids.status}>Статус</label>
         <select
           id={ids.status}
@@ -98,10 +104,12 @@ export function AddBookForm({ isSaving, onSubmit }: AddBookFormProps) {
             </option>
           ))}
         </select>
+        {/* A preview of the stamp the book will get; the select already announces the value. */}
+        <StatusStamp key={draft.status} status={draft.status} decorative />
         {errorText('status')}
       </div>
 
-      <button type="submit" disabled={isSaving}>
+      <button type="submit" className="button" disabled={isSaving}>
         {isSaving ? 'Сохранение…' : 'Сохранить'}
       </button>
     </form>

@@ -35,13 +35,13 @@ export function AddBookPage() {
   }
 
   return (
-    <main>
-      <h1>Добавить книгу</h1>
-      <p>
+    <main className="page page--narrow">
+      <p className="page__back">
         <Link to="/">Назад к списку</Link>
       </p>
+      <h1>Добавить книгу</h1>
       {generalError ? (
-        <p role="alert" className="form-error">
+        <p role="alert" className="notice notice--error">
           {generalError}
         </p>
       ) : null}

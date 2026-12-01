@@ -143,7 +143,7 @@ function shownBooks() {
         .map((item) => ({
           title: item.querySelector('.book-item__title')?.textContent,
           author: item.querySelector('.book-item__author')?.textContent,
-          status: item.querySelector('.book-item__status span')?.textContent,
+          status: item.querySelector('.book-item__status .stamp')?.textContent,
         }))
     : [];
 }
