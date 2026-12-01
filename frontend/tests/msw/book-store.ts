@@ -59,6 +59,12 @@ export const bookStore = {
   log(request: LoggedRequest): void {
     requests.push(request);
   },
+  /** GET /api/books requests for one filter value (null means no filter, that is "Все"). */
+  listRequests(status: string | null): LoggedRequest[] {
+    return requests.filter(
+      (request) => request.method === 'GET' && request.url.searchParams.get('status') === status,
+    );
+  },
   /** Requests the handlers received, optionally only one method. */
   requests(method?: string): LoggedRequest[] {
     return method ? requests.filter((request) => request.method === method) : [...requests];

@@ -21,3 +21,11 @@ export const STATUS_OPTIONS: readonly StatusOption[] = BOOK_STATUSES.map((value)
 export function statusLabel(status: BookStatus): string {
   return STATUS_LABELS[status];
 }
+
+/**
+ * BR-11: reads the filter from the page address. A known status code is the filter; a missing,
+ * empty, or unknown value means "Все" (null) and is not an error (FR-009a).
+ */
+export function parseStatusFilter(value: string | null): BookStatus | null {
+  return (BOOK_STATUSES as readonly string[]).includes(value ?? '') ? (value as BookStatus) : null;
+}

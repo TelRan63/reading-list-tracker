@@ -29,3 +29,62 @@ describe('GET /api/books', () => {
     ]);
   });
 });
+
+describe('GET /api/books?status=', () => {
+  async function seed() {
+    const books = [
+      { title: 'Хочу', author: 'А', status: 'want_to_read' },
+      { title: 'Читаю 1', author: 'А', status: 'reading' },
+      { title: 'Читаю 2', author: 'А', status: 'reading' },
+    ];
+    for (const book of books) {
+      await request(app).post('/api/books').send(book).expect(201);
+    }
+  }
+
+  it('returns only books with the given status', async () => {
+    await seed();
+
+    const res = await request(app).get('/api/books?status=reading');
+
+    expect(res.status).toBe(200);
+    expect(res.body.items.map((book: { title: string }) => book.title)).toEqual([
+      'Читаю 2',
+      'Читаю 1',
+    ]);
+  });
+
+  it('returns 200 with an empty list when nothing matches', async () => {
+    await seed();
+
+    const res = await request(app).get('/api/books?status=read');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ items: [] });
+  });
+
+  it('rejects an unknown status with 400 and a status detail', async () => {
+    const res = await request(app).get('/api/books?status=unknown');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      code: 'VALIDATION_ERROR',
+      message: 'Проверьте введённые данные.',
+      details: [{ field: 'status', message: 'Выберите статус из списка.' }],
+    });
+  });
+
+  it('rejects an operator in the query (status[$ne]=read) with 400', async () => {
+    const res = await request(app).get('/api/books?status[$ne]=read');
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('rejects an unknown query parameter with 400', async () => {
+    const res = await request(app).get('/api/books?sort=title');
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('VALIDATION_ERROR');
+  });
+});

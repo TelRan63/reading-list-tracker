@@ -43,8 +43,17 @@ async function handleCreate(request: Request) {
 
 export const handlers: RequestHandler[] = [
   http.get(BOOKS_URL, ({ request }) => {
-    bookStore.log({ method: 'GET', url: new URL(request.url) });
-    return HttpResponse.json({ items: bookStore.all() });
+    const url = new URL(request.url);
+    bookStore.log({ method: 'GET', url });
+    const status = url.searchParams.get('status');
+    if (status === null) return HttpResponse.json({ items: bookStore.all() });
+    if (!STATUSES.includes(status)) {
+      return HttpResponse.json(
+        validationError([{ field: 'status', message: 'Выберите статус из списка.' }]),
+        { status: 400 },
+      );
+    }
+    return HttpResponse.json({ items: bookStore.all().filter((book) => book.status === status) });
   }),
   http.post(BOOKS_URL, ({ request }) => {
     bookStore.log({ method: 'POST', url: new URL(request.url) });

@@ -1,5 +1,5 @@
 // Book use cases. The only module that works with BookModel; routes call these functions.
-import type { Book, CreateBookRequest } from '@reading-list/shared';
+import type { Book, BookStatus, CreateBookRequest } from '@reading-list/shared';
 import { AppError } from '../errors/app-error.ts';
 import { MSG_VALIDATION } from '../errors/messages.ts';
 import { BookModel, type BookDocument } from '../models/book.model.ts';
@@ -28,7 +28,15 @@ export async function createBook(input: CreateBookRequest): Promise<Book> {
   return toBook(await BookModel.create(result.value));
 }
 
-export async function listBooks(): Promise<Book[]> {
-  const docs = await BookModel.find().sort(NEWEST_FIRST);
+export interface BookFilter {
+  status?: BookStatus;
+}
+
+/** BR-9, BR-10: newest first; with a status, only books with that status. */
+export async function listBooks(filter: BookFilter = {}): Promise<Book[]> {
+  // The status is already checked against the contract enum by the request validator; the filter
+  // is built from that value only, never from the raw query object (constitution V).
+  const query = filter.status ? { status: filter.status } : {};
+  const docs = await BookModel.find(query).sort(NEWEST_FIRST);
   return docs.map(toBook);
 }

@@ -66,3 +66,53 @@ describe('listBooks (BR-9)', () => {
     expect((await listBooks()).map((book) => book.title)).toEqual(['Позже', 'Раньше']);
   });
 });
+
+describe('listBooks with a status filter (BR-10)', () => {
+  async function seed() {
+    await BookModel.create({
+      title: 'Хочу 1',
+      author: 'А',
+      status: 'want_to_read',
+      createdAt: new Date('2026-01-01'),
+    });
+    await BookModel.create({
+      title: 'Читаю 1',
+      author: 'А',
+      status: 'reading',
+      createdAt: new Date('2026-01-02'),
+    });
+    await BookModel.create({
+      title: 'Хочу 2',
+      author: 'А',
+      status: 'want_to_read',
+      createdAt: new Date('2026-01-03'),
+    });
+    await BookModel.create({
+      title: 'Читаю 2',
+      author: 'А',
+      status: 'reading',
+      createdAt: new Date('2026-01-04'),
+    });
+  }
+
+  it('returns only books with the given status, still newest first', async () => {
+    await seed();
+
+    expect((await listBooks({ status: 'reading' })).map((book) => book.title)).toEqual([
+      'Читаю 2',
+      'Читаю 1',
+    ]);
+  });
+
+  it('returns an empty list, not an error, when no book has the status', async () => {
+    await seed();
+
+    expect(await listBooks({ status: 'read' })).toEqual([]);
+  });
+
+  it('returns all books when no status is given', async () => {
+    await seed();
+
+    expect(await listBooks({})).toHaveLength(4);
+  });
+});
